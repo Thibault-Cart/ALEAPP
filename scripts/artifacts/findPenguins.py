@@ -467,8 +467,7 @@ ORDER BY t.sort_date DESC;
             record[8],
             record[9],
             record[10],
-            record[11],
-            record[12],
+            f"{record[11]} {record[12]}",
             countries,
         ))
 
@@ -484,8 +483,7 @@ ORDER BY t.sort_date DESC;
         ("Number of Footprints", "number"),
         ("Number of Countries", "number"),
         ("Number of Days", "number"),
-        ("Distance Traveled", "number"),
-        "Distance Unit",
+        "Distance Traveled",
         "Country Codes",
     )
     return data_headers, data_list, source_path
@@ -551,7 +549,8 @@ ORDER BY
     )
     for record in db_records:
         row = list(record)
-        row[13] = _numeric_only(row[13])
+        altitude_match = re.search(r"\d.*$", str(row[13] or ""))
+        row[13] = altitude_match.group(0).strip() if altitude_match else ""
         row[15] = _weather_label(row[15])
         data_list.append(tuple(row))
 
