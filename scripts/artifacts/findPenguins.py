@@ -199,8 +199,7 @@ def findPenguins_accountInfo(context):
 
     query = """
         SELECT u.user_id,u.name,u.profile_url,u.homebase,u.bio,u.tagline,u.website,
-               u.followers_total,u.following_total,u.stats_json,
-               u.user_image_sizes_m_s_url
+               u.followers_total,u.following_total,u.user_image_sizes_m_s_url
         FROM users u
         WHERE u.user_id=(SELECT user_id FROM user_logged_in_table LIMIT 1);
     """
@@ -216,7 +215,7 @@ def findPenguins_accountInfo(context):
         )
         for record in db_records:
             profile_image = ""
-            image_url = record[10]
+            image_url = record[9]
             if container is not None and isinstance(image_url, str) and image_url:
                 cache_name = hashlib.sha256(image_url.encode("utf-8")).hexdigest() + ".0"
                 candidates = cache_index.get((container, cache_name), [])
@@ -248,7 +247,6 @@ def findPenguins_accountInfo(context):
                 record[6],
                 record[7],
                 record[8],
-                record[9],
                 profile_image,
             ))
 
@@ -262,7 +260,6 @@ def findPenguins_accountInfo(context):
         "Website",
         "Followers Total",
         "Following Total",
-        "Stats JSON",
         ("Profile Image", "media"),
     )
     return data_headers, data_list, "\n".join(sorted(source_paths))
@@ -274,7 +271,7 @@ def findPenguins_followers(context):
     source_path = get_file_path(files_found, "fp-local-database")
 
     query = """
-        SELECT user_id, name, email, profile_url, following_state, follower_state,
+        SELECT user_id, name, email, profile_url, following_state,
                followers_total, following_total
         FROM users
         WHERE follower_state = 1
@@ -284,15 +281,27 @@ def findPenguins_followers(context):
     data_list = []
     db_records = get_sqlite_db_records(source_path, query)
     for record in db_records:
-        data_list.append(tuple(record))
+        following_state = record[4]
+        if following_state == 1:
+            following_state = "followback"
+        elif following_state == 3:
+            following_state = "blocked"
+        data_list.append((
+            record[0],
+            record[1],
+            record[2],
+            record[3],
+            following_state,
+            record[5],
+            record[6],
+        ))
 
     data_headers = (
         "User ID",
         "Name",
         "Email",
         "Profile URL",
-        "Following State (as stored)",
-        "Follower State (as stored)",
+        "Following State",
         ("Followers Total", "number"),
         ("Following Total", "number"),
         
@@ -309,7 +318,6 @@ def findPenguins_following(context):
         SELECT
     u.user_id,
     u.name,
-    u.following_state,
     u.follower_state,
     u.followers_total,
     u.following_total
@@ -328,13 +336,19 @@ ORDER BY u.name;
     data_list = []
     db_records = get_sqlite_db_records(source_path, query)
     for record in db_records:
-        data_list.append(tuple(record))
+        follower_state = "followback" if record[2] == 1 else record[2]
+        data_list.append((
+            record[0],
+            record[1],
+            follower_state,
+            record[3],
+            record[4],
+        ))
 
     data_headers = (
         "User ID",
         "Name",
-        "Following State (as stored)",
-        "Follower State (as stored)",
+        "Follower State",
         ("Followers Total", "number"),
         ("Following Total", "number"),
     )
