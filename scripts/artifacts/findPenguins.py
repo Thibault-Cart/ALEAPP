@@ -199,11 +199,7 @@ def _container_key(context, path):
     return canonical_path(app_directory)[0]
 
 
-def _numeric_only(value):
-    if value is None:
-        return ""
-    match = re.search(r"[-+]?\d+(?:[.,]\d+)?", str(value))
-    return match.group(0) if match else str(value)
+
 
 
 def get_country_codes(value):
@@ -240,6 +236,14 @@ def _weather_label(value):
     weather = re.sub(r"\s*[-+]?\d+(?:[.,]\d+)?\s*(?:°C|C)?\s*$", "", weather)
     weather = re.sub(r"\s+", " ", weather).strip()
     return weather
+
+
+def _weather_temperature(value):
+    if value is None:
+        return ""
+
+    match = re.search(r"[-+]?\d.*$", str(value))
+    return match.group(0).strip() if match else ""
 
 
 @artifact_processor
@@ -520,7 +524,6 @@ def findPenguins_footprint(context):
     f.privacy,
 
     f.weather,
-    f.weather_temp,
 
     f.likes_count,
     f.comments_count
@@ -551,6 +554,7 @@ ORDER BY
         row = list(record)
         altitude_match = re.search(r"\d.*$", str(row[13] or ""))
         row[13] = altitude_match.group(0).strip() if altitude_match else ""
+        row.insert(16, _weather_temperature(row[15]))
         row[15] = _weather_label(row[15])
         data_list.append(tuple(row))
 
@@ -571,7 +575,7 @@ ORDER BY
         "Altitude",
         "Privacy",
         "Weather",
-        "Weather Temperature",
+        "Temperature",
         ("Likes Count", "number"),
         ("Comments Count", "number"),
     )
