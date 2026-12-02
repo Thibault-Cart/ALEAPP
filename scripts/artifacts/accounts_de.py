@@ -4,9 +4,9 @@ __artifacts_v2__ = {
         "description": "Parses the account service's debug log entries from accounts_de.db (action type, time as stored, account id, table name and caller UID), with the account type, name and last authenticate time of the accounts row an entry names, where there is one.",
         "author": "@AlexisBrignoni",
         "creation_date": "2020-03-02",
-        "last_update_date": "2026-11-22",
+        "last_update_date": "2026-12-01",
         "requirements": "none",
-        "category": "Accounts",
+        "category": "Accounts & Credentials",
         "notes": "One row per debug_table row. The platform keeps at most 64 debug rows per user "
                  "database. Once the table is full, each new entry replaces an existing row. After the service starts, the first replaced row is the one with the earliest time string, and later entries replace the rows that follow it in key order, wrapping at 64 (https://github.com/aosp-mirror/platform_frameworks_base/blob/299fe6f5d6fc6f1af7c3411dcf4e5efdf7217368/services/core/java/com/android/server/accounts/AccountsDb.java#L142, #L1300-L1329 and #L1357-L1364; the file is identical at tags android-10.0.0_r1, "
                  "android-13.0.0_r1, android-14.0.0_r1 and android-16.0.0_r1). A missing action "
@@ -29,9 +29,7 @@ __artifacts_v2__ = {
                  "zone recorded and is reported as text, not converted. Rows are ordered by that "
                  "string within each database, and each database's rows follow the previous "
                  "one's, so a report built from more than one database may not be in time order "
-                 "overall. When more than one user's accounts_de.db is found, a Source Path "
-                 "column is added, even if one of them has no debug rows, and it names the "
-                 "database each row came from. The user id is the folder above the file. Each "
+                 "overall. Android User is the user id, the folder above the database. Each "
                  "database is joined only to its own accounts table, so the same Debug Account "
                  "ID in two databases does not point to the same accounts row. "
                  "Action Type is the stored string; the platform's values are defined at "
@@ -55,16 +53,18 @@ __artifacts_v2__ = {
 }
 
 
+from pathlib import Path
+
 from scripts.ilapfuncs import artifact_processor, \
-    get_file_path_list_checking_uid, get_results_with_extra_sourcepath_if_needed, \
-    convert_unix_ts_to_utc
+    get_file_path_list_checking_uid, get_sqlite_db_records, convert_unix_ts_to_utc
 
 
 @artifact_processor
 def accounts_de(context):
-    files_found = context.get_files_found()
-    source_path_list = get_file_path_list_checking_uid(files_found, "accounts_de.db", -2, "mirror")
-    source_path = ""
+    # The mirrored view is the data_mirror folder of the evidence path.
+    files_found = [str(path) for path in context.get_files_found()
+                   if 'data_mirror' not in str(context.get_relative_path(path)).replace('\\', '/').split('/')]
+    source_path_list = get_file_path_list_checking_uid(files_found, "accounts_de.db", -2)
     data_list = []
 
     query = '''
@@ -83,15 +83,15 @@ def accounts_de(context):
     '''
 
     data_headers = (
-        'Debug Time', ('Last Authenticate Time', 'datetime'),
+        'Debug Time', ('Last Authenticate Time', 'datetime'), 'Android User',
         'Account Type', 'Account Name', 'Action Type',
         'Debug Account ID', 'Debug Table Name', 'Caller UID')
 
-    data_headers, data, source_path = get_results_with_extra_sourcepath_if_needed(source_path_list, query, data_headers)
-
-    for record in data:
-        record = list(record)
-        record[1] = convert_unix_ts_to_utc(record[1])
-        data_list.append(record)
+    for file in source_path_list:
+        # The user id is the folder above the database.
+        user = Path(file).parts[-2]
+        for record in get_sqlite_db_records(file, query):
+            data_list.append((record[0], convert_unix_ts_to_utc(record[1]), user, *record[2:]))
+    source_path = '\n'.join(source_path_list)
 
     return data_headers, data_list, source_path

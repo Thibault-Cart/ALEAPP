@@ -6,7 +6,7 @@ __artifacts_v2__ = {
                        "a tester did and when",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-11-09",
+        "last_update_date": "2026-11-29",
         "requirements": "none",
         "category": "KDL (Known-data logger)",
         "sample_data": {
@@ -18,30 +18,50 @@ __artifacts_v2__ = {
                   "an Android user has no kl.db in the extraction, the rows come from that user's "
                   "Android/data/com.abrignoni.knowndatalogger/files/actions-live.jsonl, and when that is "
                   "missing too, from the union of that user's export folders; KDL Setup says which store was "
-                  "read. The current version follows the app's own rule (Timeline.current in Model.kt, "
-                  "known-data-logger v0.3.0): the highest revision_n of each entry_id, and an entry whose "
+                  "read. The current version follows the app's own rule (Timeline.current, known-data-logger "
+                  "v0.3.0, https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Model.kt#L190-L196): the highest revision_n of each entry_id, and an entry whose "
                   "latest version is a tombstone was removed in the app and is listed only in KDL Edit History. "
                   "Raw events from the capture service (kind auto_event) are in KDL Captured Events. Source and "
-                  "Kind are as stored. Reviewed is No only for an action a rule inferred that nobody accepted "
-                  "in the app (docs/DATABASE.md, known-data-logger v0.3.0); Detail says which rule, or which "
-                  "notification category, inferred it (CaptureService.kt). Time is the device clock at the "
-                  "action as stored in Unix milliseconds. A tester can change the clock as a test step, so the "
-                  "app orders entries by Boot Count, then Time Since Boot (ms). LAVA keeps whole seconds; the "
-                  "HTML and TSV keep the milliseconds. Edited is filled only for an entry with more than one "
-                  "version. Screenshot is the PNG the app took for the entry, or for the raw event it refers to "
+                  "Kind are as stored. Reviewed is No for an inferred action whose current version is not "
+                  "accepted: nobody accepted it, or the accept was undone in the app (known-data-logger v0.3.0, "
+                  "https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/docs/DATABASE.md?plain=1#L56-L57 and unaccept, "
+                  "https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L337-L339); the undo case was not run on data. Detail "
+                  "says which rule, or which notification category, inferred it "
+                  "(https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L271-L274 and https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L339-L342). Time is the device clock when the "
+                  "entry was stamped, stored in Unix milliseconds (utc_ms, known-data-logger v0.3.0, "
+                  "https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/docs/SPEC.md?plain=1#L48); Time Quality says how that stamp relates to the act "
+                  "(https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/docs/SPEC.md?plain=1#L117), one of exact, after, before or "
+                  "approximate (https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Model.kt#L116-L122). A tester can change the "
+                  "clock as a test step (https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/README.md?plain=1#L21-L22), so the "
+                  "app's timeline sorts entries by Boot Count, then Time Since Boot (ms), then the order they "
+                  "were written (Timeline.ORDER, known-data-logger v0.3.0, https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Model.kt#L186-L188). "
+                  "In kl.db and actions.jsonl the rows are in seq order, the order they were written "
+                  "(https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Db.kt#L48 and https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Json.kt#L64-L65). LAVA keeps whole seconds; the HTML and TSV keep the "
+                  "milliseconds. The app also stores network_time_ms, gnss_time_ms, tz_offset_min, account "
+                  "and profile_id on each entry; they are not reported here. On emu_a15_kdl_v1 network_time_ms "
+                  "and tz_offset_min were set on all 68 stored rows and gnss_time_ms and account on none. "
+                  "Edited is filled only when the current version is not the original (revision_n above 0). "
+                  "Screenshot is the PNG the app took for the entry, or for the raw event it refers to "
                   "(a mark, or a tap when the app was set to screenshot every tap), linked by the app's "
-                  "screenshots table or an export's manifest and checked against the SHA-256 the app stored at "
-                  "capture. Screenshot Check reports a match, a mismatch, a missing file, or a file linked only "
-                  "by its name when no record survives (the app names each file after its entry id, "
-                  "CaptureService.kt). The missing-file case has not been run on data. Tested on emu_a15_kdl_v1 "
+                  "screenshots table, the screenshot field of an actions.jsonl row, or an export's manifest, "
+                  "and checked against the SHA-256 the app stored at capture. Screenshot Check reports a match, "
+                  "a mismatch, a file not in the extraction, a record with no file or no stored hash, a file "
+                  "that is not a PNG, or a file linked only by its name when no record survives (the app names "
+                  "each file after its entry id, https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L378). The stored capture status is added when "
+                  "it is not ok: at the start when the file was found, in parentheses when it was not, and a "
+                  "file not in the extraction always shows it. On emu_a15_kdl_v1 every screenshot matched; the "
+                  "other cases were not run on data. Android User is taken from the path layout. A path under data/data/ names no "
+                  "user and is reported as 0; any other layout that names no user gives a blank. A store with "
+                  "a blank user is read as its own log, so an export folder outside the "
+                  "known storage layouts can repeat rows already read from kl.db; this follows from the code "
+                  "and was not seen on data. Tested on emu_a15_kdl_v1 "
                   "(KDL 0.3.0, schema 3): 15 rows, 6 with a screenshot, all 6 matching their stored hash. In "
                   "that sample Conversation ID, Expected Artifacts and Window (s) had no value on any row, and "
-                  "Reviewed held Yes, Time Quality held exact, Time Zone held America/New_York, Boot Count held "
-                  "1, Scenario held clock_locate_01, Device Label held phoneA and Android User held 0 on all 15 "
-                  "rows. They are kept because they change between tests, sessions and users. Reading from the "
-                  "live copy or the exports, a removed entry, a second Android user, a screenshot whose bytes "
-                  "differ from the stored hash and a screenshot with no record were each run on test trees "
-                  "built from that image, not on another device. Only KDL 0.3.0 has been tested."),
+                  "Reviewed, Time Quality, Time Zone, Boot Count, Scenario, Device Label and Android User each "
+                  "held one value on all 15 rows. They are kept because they can differ between tests, sessions "
+                  "and users. Rows read from the "
+                  "live copy or the exports, a removed entry and a second Android user were not run on data. "
+                  "Only KDL 0.3.0 has been tested."),
         "paths": (
             '*/com.abrignoni.knowndatalogger/databases/kl.db*',
             '*/com.abrignoni.knowndatalogger/files/screens/*',
@@ -56,30 +76,42 @@ __artifacts_v2__ = {
     "kdl_captured_events": {
         "name": "KDL Captured Events",
         "description": "Screens, taps, typed text, notifications and marks the KDL capture service "
-                       "recorded in the apps under test plus System UI and Settings",
+                       "recorded in the apps it was set to capture",
 
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-11-09",
+        "last_update_date": "2026-11-29",
         "requirements": "none",
         "category": "KDL (Known-data logger)",
         "sample_data": {
             "emu_a15_kdl_v1": "KDL 0.3.0 | 51 rows",
         },
-        "notes": ("Log entries of kind auto_event: the raw events KDL's accessibility service recorded in the "
-                  "apps under test (KDL Setup lists them) plus System UI and Settings, which KDL captures by "
-                  "default (Repo.kt, known-data-logger v0.3.0), read from the same store as KDL Known Data, "
-                  "with the same rule for the current version. Event is the stored action, for example screen, "
+        "notes": ("Log entries of kind auto_event: the raw events KDL's accessibility service recorded. By "
+                  "default that is the apps under test (KDL Setup lists them) plus System UI and Settings "
+                  "(known-data-logger v0.3.0, https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L111-L112 and https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L46). With the app's capture_all_apps setting on, it "
+                  "is every app except KDL itself (https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L163); that setting was not run on data. Read from the "
+                  "same store as KDL Known Data, with the same rule for the current version. Event is the stored action, for example screen, "
                   "tap, typed_text, notification, field_cleared or mark. Text is the stored content: a screen "
-                  "title, a tap label, a notification's text, or a field's typed value, which the app records "
-                  "as the field's final value stamped at the last keystroke (README, known-data-logger v0.3.0). "
+                  "title, a tap label, a notification's text, a field's typed value, which the app records "
+                  "as the field's final value stamped at the last keystroke (known-data-logger v0.3.0, "
+                  "https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/README.md?plain=1#L49-L50), or the text a field held when it was "
+                  "cleared (https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L204-L208). "
                   "On a phone where KDL ran, this table can hold what was typed and shown in the captured apps. "
                   "Detail is as stored, for example the view id or class the service reported. A MARK row "
-                  "carries the screenshot taken when it was pressed, checked against the SHA-256 the app stored "
-                  "at capture. Tested on emu_a15_kdl_v1 (KDL 0.3.0): 51 rows, 5 of them marks with a screenshot "
-                  "matching its stored hash. In that sample Time Zone held America/New_York, Boot Count held 1, "
-                  "Scenario held clock_locate_01, Device Label held phoneA and Android User held 0 on all 51 "
-                  "rows."),
+                  "carries the screenshot the app took right after it was pressed (known-data-logger v0.3.0, "
+                  "https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L346-L351 and "
+                  "https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L365), "
+                  "when its record names a PNG that is in the extraction. Screenshot Check gives the result of "
+                  "checking it against the SHA-256 the app stored at capture, or says that no hash was stored. "
+                  "When the app took none it records pending, unsupported, or failed with a reason, and no file "
+                  "name (https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L356-L361 and "
+                  "https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L384-L392); "
+                  "Screenshot is then blank and Screenshot Check gives that status. That case was not run on "
+                  "data. A tap row no rule matched gets a screenshot the same way when the app was set to screenshot "
+                  "every tap (https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L265); that case was not run on data. Tested on emu_a15_kdl_v1 "
+                  "(KDL 0.3.0): 51 rows; all 5 mark rows had a screenshot matching its stored hash. In that "
+                  "sample Time Zone, Boot Count, Scenario, Device Label and Android User each held one value on "
+                  "all 51 rows."),
         "paths": (
             '*/com.abrignoni.knowndatalogger/databases/kl.db*',
             '*/com.abrignoni.knowndatalogger/files/screens/*',
@@ -96,7 +128,7 @@ __artifacts_v2__ = {
         "description": "Stored versions of KDL log entries that were edited, accepted or removed",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-11-09",
+        "last_update_date": "2026-11-29",
         "requirements": "none",
         "category": "KDL (Known-data logger)",
         "sample_data": {
@@ -105,14 +137,17 @@ __artifacts_v2__ = {
         "notes": ("Every stored version of each KDL log entry that has more than one version or was removed, in "
                   "the order the entries were first written. An edit in the app writes a new row with a higher "
                   "revision_n, and removing an entry writes a tombstone row, reported here as Change removed "
-                  "(docs/DATABASE.md, known-data-logger v0.3.0). Accepting an inferred action is an edit: on "
-                  "emu_a15_kdl_v1 both edited entries were messages the app inferred, one from a notification "
-                  "and one from a tap rule, Reviewed went from No to Yes, and Action Time stayed the same in "
-                  "both versions. Tested on emu_a15_kdl_v1 (KDL 0.3.0): 4 rows, 2 entries with an original and "
-                  "an edited version. In that sample App held com.google.android.apps.messaging, Source held "
-                  "auto_rule, Kind held action and Android User held 0 on all 4 rows. A removed entry was run "
-                  "only on a test tree built from that image with a tombstone row added by hand, not on a real "
-                  "removal."),
+                  "(known-data-logger v0.3.0, https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L313-L320 and https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L341-L342). Edited is when that version was written "
+                  "(edited_utc_ms). On an original row the app writes the entry's own stamp there "
+                  "(https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L277-L284), so Edited equals Action Time; it is an edit time only on edited "
+                  "and removed rows. Accepting an inferred action is an edit: on emu_a15_kdl_v1 both edited "
+                  "entries were messages the app inferred, one from a notification and one from a rule on a "
+                  "cleared text field (google_messages_send, known-data-logger v0.3.0, "
+                  "https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/assets/rules/default.json#L5-L7), "
+                  "Reviewed went from No to Yes, and Action Time stayed the same in both versions. Tested on "
+                  "emu_a15_kdl_v1 (KDL 0.3.0): 4 rows, 2 entries with an original and an edited version. In "
+                  "that sample App, Source, Kind and Android User each held one value on all 4 rows. A removed "
+                  "entry was not run on data."),
         "paths": (
             '*/com.abrignoni.knowndatalogger/databases/kl.db*',
             '*/Android/data/com.abrignoni.knowndatalogger/files/actions-live.jsonl',
@@ -125,28 +160,45 @@ __artifacts_v2__ = {
     "kdl_setup": {
         "name": "KDL Setup",
         "description": "KDL settings, the apps it was set to capture, its device snapshots and the "
-                       "result of checking the hash chain of each log it kept",
+                       "result of checking the hash chain of kl.db and its live copy",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-11-09",
+        "last_update_date": "2026-11-29",
         "requirements": "none",
         "category": "KDL (Known-data logger)",
         "sample_data": {
             "emu_a15_kdl_v1": "KDL 0.3.0 | 13 rows",
         },
-        "notes": ("Per Android user: the hash chain check of each KDL log in the extraction, which store the "
-                  "log tables were read from, and, from kl.db, the settings rows, the apps KDL was set to "
-                  "capture and its device snapshots. The chain is checked with the app's own rule "
-                  "(chain_canonical in tools/make_documentation.py, known-data-logger v0.3.0): a SHA-256 over "
+        "notes": ("Per Android user: the hash chain check of kl.db and of actions-live.jsonl (export folders "
+                  "are checked in KDL Exports), which store the log tables were read from, and, from kl.db, "
+                  "the settings rows, the apps KDL was set to capture and its device snapshots. The chain is "
+                  "checked with the app's own rule "
+                  "(Chain, known-data-logger v0.3.0, "
+                  "https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Model.kt#L434-L469 as "
+                  "https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/tools/make_documentation.py#L44-L72 rebuilds it): a SHA-256 over "
                   "each row's fields and the previous row's hash, in seq order. BROKEN names the first row "
-                  "whose hash or link does not match. A row changed, removed or inserted after it was written "
-                  "breaks the chain there. So does a line the module could not parse (Detail gives the count), "
-                  "and a live copy that began before KDL 0.3, whose early rows carry no hash. On emu_a15_kdl_v1 "
-                  "the chains of kl.db and actions-live.jsonl were intact over 68 rows, and a test tree with "
-                  "one row added by hand reported BROKEN at that row. Settings are listed as stored; "
-                  "capture_session_active 1 means a capture session was started and not stopped (Repo.kt, "
-                  "known-data-logger v0.3.0). App to capture rows give the version the app read when the app "
-                  "was added. Profile notes and carrier are typed by the tester. Time is filled only on rows "
+                  "whose hash or link does not match. A row changed, inserted or removed before the last row "
+                  "breaks the chain at or after that point. Rows removed from the end are not detected here: "
+                  "the module compares neither store with a row count or last hash. Intact "
+                  "means the stored hashes agree with each other: a log whose hashes were all rewritten also "
+                  "reads intact. A line of actions-live.jsonl that is not a JSON object is skipped, and Detail gives the count. If "
+                  "that line was a stored row, the chain breaks at the next row, unless it was the last; an "
+                  "extra line that was never a row leaves the chain intact. Neither was run on data. A live copy that began "
+                  "before KDL 0.3 has early rows with no hash: KDL 0.2.0 wrote each live row without one "
+                  "(https://github.com/abrignoni/known-data-logger/blob/fd1bb48812893fa8e875f0b21372dc10b491da13/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L120 and https://github.com/abrignoni/known-data-logger/blob/fd1bb48812893fa8e875f0b21372dc10b491da13/app/src/main/java/com/abrignoni/knowndatalogger/Json.kt#L9-L45), "
+                  "and the 0.3.0 upgrade adds hashes to the rows already in kl.db and does not rewrite the live "
+                  "copy, which KDL 0.3.0 only appends to (https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L203-L223 and "
+                  "https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L247-L249). Such a copy reads BROKEN, and a log with no hashes at "
+                  "all reads not present; neither case was run on data. "
+                  "On emu_a15_kdl_v1 "
+                  "the chains of kl.db and actions-live.jsonl were intact over 68 rows. A BROKEN chain was not "
+                  "run on data. Settings are listed as stored; "
+                  "capture_session_active 1 means a capture session was started and not stopped "
+                  "(known-data-logger v0.3.0, https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L41 with https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L108-L109 "
+                  "and https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L82-L95). App to capture rows give the version name, version code, first install and last update "
+                  "times KDL read from Android when that app was last added to the list "
+                  "(https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L370-L380). Profile notes and carrier are typed by the "
+                  "tester (https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/SetupUi.kt#L196-L207 and https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L345-L353). Time is filled only on rows "
                   "that carry a time (session_start, apps, device snapshots): 4 of 13 rows on emu_a15_kdl_v1, "
                   "where Android User held 0 on all 13 rows."),
         "paths": (
@@ -163,23 +215,38 @@ __artifacts_v2__ = {
         "description": "KDL export folders found in the extraction, with their own integrity checks",
         "author": "@AlexisBrignoni, Claude",
         "creation_date": "2026-11-09",
-        "last_update_date": "2026-11-09",
+        "last_update_date": "2026-11-30",
         "requirements": "none",
         "category": "KDL (Known-data logger)",
         "sample_data": {
             "emu_a15_kdl_v1": "KDL 0.3.0 | 2 rows",
         },
         "notes": ("One row per KDL export folder in the extraction: a folder whose name starts with kdl_ and "
-                  "holds a manifest.json whose format is known-data-logger. A folder renamed to anything else "
-                  "is not found, and a kdl_ folder with another format was ignored on a test tree. "
+                  "holds a manifest.json whose format is known-data-logger. A folder whose name no longer "
+                  "starts with kdl_ is not found, and a kdl_ folder with another format is skipped, "
+                  "as is one whose manifest.json cannot be read. None of these cases was run on data. "
                   "actions.jsonl Check compares the file's SHA-256 with the one the manifest recorded. Hash "
                   "Chain checks the rows with the app's rule and against the row count and last hash the "
                   "manifest recorded. Screenshots counts the files the manifest lists that are present in the "
-                  "folder's screens/. The tester picks where an export goes, so an export saved off the phone "
+                  "folder's screens/. A hash that differs from the manifest, a BROKEN chain, an intact chain "
+                  "whose row count or last hash differs from the manifest, and an actions.jsonl missing from "
+                  "the extraction were not run on data. The tester picks where an export goes, so an export saved off the phone "
                   "is not in the extraction. actions.csv in each folder holds the same rows for a spreadsheet "
-                  "(README) and is not read. Tested on emu_a15_kdl_v1 (KDL 0.3.0): 2 rows, both matching their "
-                  "manifest with intact chains, in shared storage under Documents/. Android User held 0 on both "
-                  "rows."),
+                  "(known-data-logger v0.3.0, https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/README.md?plain=1#L152) and is not read. Written By is the manifest's written_by as stored, and Logger "
+                  "Version is the version the manifest gives for its logger (logger.version_name). The KDL app "
+                  "is not the only writer of this format: AppWalk (github.com/abrignoni/appwalk), a workstation "
+                  "tool that drives a phone over adb, writes its walk logs as kdl_ folders with logger.package "
+                  "'appwalk (workstation, over adb)', its own version in logger.version_name, and written_by "
+                  "'AppWalk, a workstation tool; not the KDL app'. The other files AppWalk puts in the folder "
+                  "(transcript.csv, export_check.csv, trees/, attachments) are not read. Tested on "
+                  "emu_a15_kdl_v1 (KDL 0.3.0): 2 rows, both matching their manifest with intact chains, in "
+                  "shared storage under Documents/. Android User held 0 on both rows, and Written By was empty "
+                  "on both, since neither manifest has a written_by. Also run on two AppWalk 0.1.3 export "
+                  "folders from two phones, not in sample_data: both matched their manifest with intact chains "
+                  "(29 and 22 rows), with the written_by text above and Logger Version 0.1.3. Test case case2 "
+                  "is an AppWalk 0.3.0 export of three screenshots of a test phone's Settings, kept outside any "
+                  "Android storage layout: 1 row, matching its manifest with an intact chain of 15 rows, the "
+                  "written_by text above, Logger Version 0.3.0 and no Android User."),
         "paths": (
             '*/kdl_*/manifest.json',
             '*/kdl_*/actions.jsonl',
@@ -203,8 +270,10 @@ from scripts.artifacts.storagePathViews import unique_files
 PACKAGE = 'com.abrignoni.knowndatalogger'
 EXPORT_FORMAT = 'known-data-logger'
 
-# The fields the app hashes for each row, in the order of tools/make_documentation.py in the
-# known-data-logger repository (Chain in Model.kt computes the same text).
+# The fields the app hashes for each row, in the order of chain_canonical in the
+# known-data-logger repository (Chain.canonical computes the same text), at v0.3.0:
+# https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/tools/make_documentation.py#L44-L57
+# https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Model.kt#L447-L467
 CHAIN_FIELDS = (
     'account', 'action', 'app_package', 'app_version', 'boot_count', 'content', 'conversation_id',
     'counterpart', 'detail', 'device_label', 'direction', 'edited_utc_ms', 'elapsed_ms', 'entry_id',
@@ -279,7 +348,7 @@ def _verify_chain(rows):
     """Check the hash chain the app writes over its rows, in seq order."""
     ordered = sorted(rows, key=lambda r: r.get('seq') or 0)
     if not ordered or all(r.get('row_hash') is None for r in ordered):
-        return 'not present (no row hashes stored; KDL before 0.3 wrote none)'
+        return 'not present (no row with a stored hash)'
     previous = ''
     for row in ordered:
         if row.get('prev_hash') != previous:
@@ -342,8 +411,14 @@ def _read_jsonl(path):
         if not line.strip():
             continue
         try:
-            rows.append(json.loads(line))
+            row = json.loads(line)
         except ValueError:
+            bad += 1
+            continue
+        # The app writes one JSON object per line; any other value is counted, not read as a row.
+        if isinstance(row, dict):
+            rows.append(row)
+        else:
             bad += 1
     return rows, raw, bad
 
@@ -439,8 +514,13 @@ def _load(context):
                 state.rows = list(merged.values())
                 state.read_from = 'exports'
                 state.read_path = '\n'.join(e['actions_path'] for e in newest if e['actions_path'])
-        # The live copy is written before a screenshot exists, so its rows carry none. The
-        # screenshot records an export kept fill in what the log itself did not record.
+        # The app writes each live row without its screenshot record and takes the screenshot
+        # after the row is written, so live rows carry none:
+        # https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Repo.kt#L247-L249
+        # https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/Json.kt#L44-L46
+        # https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L349-L351
+        # https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L356-L365
+        # The screenshot records an export kept fill in what the log itself did not record.
         for export in sorted(state.exports, key=lambda e: _export_time_ms(e) or 0, reverse=True):
             for shot in export['manifest'].get('screenshots') or []:
                 if isinstance(shot, dict) and shot.get('entry_id'):
@@ -488,7 +568,8 @@ def _screenshot(state, row):
     """(media reference, check text) for the screenshot that belongs to a row."""
     shot = state.shots.get(row.get('entry_id')) or state.shots.get(row.get('refers_to'))
     if not shot:
-        # No screenshot record. The app names each file after its entry (CaptureService.kt).
+        # No screenshot record. The app names each file after its entry:
+        # https://github.com/abrignoni/known-data-logger/blob/c68ac9217ccc8b202b313003626c8dc467eb9c42/app/src/main/java/com/abrignoni/knowndatalogger/CaptureService.kt#L378
         for entry_id in (row.get('entry_id'), row.get('refers_to')):
             found = entry_id and _find_screen(state, f'{entry_id}.png')
             if found:
@@ -645,7 +726,7 @@ def kdl_setup(context):
     paths = []
     for state in users:
         for name, path, status, bad in state.chain:
-            detail = f'{bad} line(s) not valid JSON' if bad else ''
+            detail = f'{bad} line(s) not a JSON object' if bad else ''
             data_list.append(('', 'Hash chain', name, status, detail, state.user))
             if path not in paths:
                 paths.append(path)
@@ -713,12 +794,13 @@ def kdl_exports(context):
             data_list.append((
                 _ms_to_utc(_export_time_ms(export)), context.get_relative_path(export['folder']),
                 _text(manifest.get('scenario_id')), _text(manifest.get('device_label')), rows,
-                file_check, chain, shots, _text(logger.get('version_name')), state.user,
+                file_check, chain, shots, _text(manifest.get('written_by')),
+                _text(logger.get('version_name')), state.user,
             ))
             for path in (export['manifest_path'], export['actions_path']):
                 if path and path not in paths:
                     paths.append(path)
     data_headers = (
         ('Export Time', 'datetime'), 'Folder', 'Scenario', 'Device Label', 'Rows', 'actions.jsonl Check',
-        'Hash Chain', 'Screenshots', 'KDL Version', 'Android User')
+        'Hash Chain', 'Screenshots', 'Written By', 'Logger Version', 'Android User')
     return data_headers, data_list, '\n'.join(paths)

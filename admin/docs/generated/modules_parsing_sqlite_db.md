@@ -32,6 +32,8 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | TorBrowser |
 | WithingsHealthMate |
 | ZangiChats |
+| accounts_ce |
+| accounts_de |
 | airtagAndroid |
 | allTrails |
 | androidauto |
@@ -45,6 +47,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | bitwarden |
 | blockedNumbers |
 | bluetoothOpp |
+| botim |
 | breadWallet |
 | breezyWeather |
 | calculatorLockVault |
@@ -53,6 +56,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | ccleaner |
 | claude |
 | colorNote |
+| developerVerifierInstalls |
 | dhl |
 | discordServers |
 | dropbox |
@@ -67,6 +71,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | fossifyGallery |
 | fossifyKeyboard |
 | fossifyNotes |
+| freenetMail |
 | frosting |
 | galleryVault |
 | gettr |
@@ -95,13 +100,16 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | linkbox |
 | loopHabits |
 | magisk |
+| mailRu |
 | megaCloud |
 | miBrowser |
 | moonReader |
 | musicolet |
 | mxPlayer |
 | netflix |
+| notificationLog |
 | novaLauncher |
+| okTamTam |
 | openTracks |
 | orgzly |
 | osmand |
@@ -120,6 +128,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | samsungClock |
 | samsungContextEngine |
 | samsungFind |
+| samsungFinderSearchHistory |
 | samsungGalleryHistory |
 | samsungHealthMedication |
 | samsungInternetNotifications |
@@ -155,20 +164,26 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | swissmeteo |
 | tasksOrg |
 | telegramAndroid |
+| telekomMail |
 | telephonyAnalytics |
 | thunderbird |
 | tiktokPlayRecords |
 | trailSense |
 | uber |
+| unitedInternetCloud |
+| unitedInternetMail |
 | untappd |
 | userDict |
 | vivaVideo |
+| vk |
+| wamr |
 | waze |
 | weibo |
 | wikipedia |
 | xiaohongshu |
 | yandexDisk |
 | youCamPerfect |
+| zalo |
 <!-- GET_RECORDS_END -->
 
 ### open_sqlite_db_readonly() Usage
@@ -341,6 +356,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | installedappsVending |
 | intrusionDetectionStore |
 | ipMemoryStore |
+| kakaoTalk |
 | keepNotes |
 | kijijiConversations |
 | kijijiRecentSearches |
@@ -430,6 +446,7 @@ This document outlines LEAPP modules parsing SQLite databases using the new `get
 | whatsAppBusinessTools |
 | whatsAppExtended |
 | whatsAppStatus |
+| whatsAppUnreferencedMedia |
 | wireMessenger |
 | yahooMail |
 | zepplife |
