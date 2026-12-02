@@ -190,6 +190,18 @@ def _numeric_only(value):
     return match.group(0) if match else str(value)
 
 
+def get_country_codes(value):
+    if value is None:
+        return ""
+
+    codes = []
+    for flag in re.findall(r"[\U0001F1E6-\U0001F1FF]{2}", str(value)):
+        code = "".join(chr(ord(character) - 0x1F1E6 + ord("A")) for character in flag)
+        if code not in codes:
+            codes.append(code)
+    return ", ".join(codes)
+
+
 def _weather_label(value):
     if value is None:
         return ""
@@ -420,6 +432,7 @@ ORDER BY t.sort_date DESC;
     data_list = []
     db_records = get_sqlite_db_records(source_path, query)
     for record in db_records:
+        countries = get_country_codes(record[13])
         data_list.append((
             record[0],
             record[1],
@@ -434,7 +447,7 @@ ORDER BY t.sort_date DESC;
             record[10],
             record[11],
             record[12],
-            record[13],
+            countries,
         ))
 
     data_headers = (
@@ -451,7 +464,7 @@ ORDER BY t.sort_date DESC;
         ("Number of Days", "number"),
         ("Distance Traveled", "number"),
         "Distance Unit",
-        "Countries List",
+        "Country Codes",
     )
     return data_headers, data_list, source_path
 
