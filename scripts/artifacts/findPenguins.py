@@ -15,8 +15,8 @@ __artifacts_v2__ = {
                  "If no matching m_s cache file exists, the account row remains and the image "
                  "is blank.",
         "paths": (
-            "*/com.findpenguins.app/databases/fp-local-database*",
-            "*/com.findpenguins.app/cache/image_manager_disk_cache/*.0",
+            "*/data/data/com.findpenguins.app/databases/fp-local-database*",
+            "*/data/data/com.findpenguins.app/cache/image_manager_disk_cache/*.0",
         ),
         "output_types": "standard",
         "artifact_icon": "report",
@@ -48,7 +48,7 @@ __artifacts_v2__ = {
         "category": "Find Penguins",
         "notes": "Following State and Follower State are reported as stored; their numeric meanings have not been verified. In the supplied query output, Email and Follow Request Count were blank for all four rows; other extractions have not been checked.",
         "paths": (
-            "*/com.findpenguins.app/databases/fp-local-database*",
+            "*/data/data/com.findpenguins.app/databases/fp-local-database*",
         ),
         "output_types": ["html", "tsv", "lava"],
         "artifact_icon": "user",
@@ -62,7 +62,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Find Penguins",
         "paths": (
-            "*/com.findpenguins.app/databases/fp-local-database*",
+            "*/data/data/com.findpenguins.app/databases/fp-local-database*",
         ),
         "output_types": "standard",
         "artifact_icon": "report",
@@ -77,7 +77,7 @@ __artifacts_v2__ = {
         "category": "Find Penguins",
         "notes": "Reads the app database as stored. Missing columns in older database versions are left blank; numeric fields are not given meanings beyond their stored values.",
         "paths": (
-            "*/com.findpenguins.app/databases/fp-local-database*",
+            "*/data/data/com.findpenguins.app/databases/fp-local-database*",
         ),
         "output_types": "standard",
         "artifact_icon": "report",
@@ -91,7 +91,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Find Penguins",
         "paths": (
-            "*/com.findpenguins.app/databases/fp-local-database*",
+            "*/data/data/com.findpenguins.app/databases/fp-local-database*",
         ),
         "output_types": "standard",
         "artifact_icon": "report",
@@ -106,8 +106,8 @@ __artifacts_v2__ = {
         "category": "Find Penguins",
         "notes": "Attachments are joined to footprints and filtered by the user_id in user_logged_in_table. A cached image is matched by the lowercase SHA-256 of sizes_m_s_url encoded as UTF-8, followed by .0; filename is the logical filename, not the cache filename. This cache mapping has not been validated against a real FindPenguins extraction. Rows remain present when no unique cache file is found, with the Cached Image column blank. Unmatched cache files are not reported because their association with the logged-in user's footprints cannot be established.",
         "paths": (
-            "*/com.findpenguins.app/databases/fp-local-database*",
-            "*/com.findpenguins.app/cache/image_manager_disk_cache/*.0",
+            "*/data/data/com.findpenguins.app/databases/fp-local-database*",
+            "*/data/data/com.findpenguins.app/cache/image_manager_disk_cache/*.0",
         ),
         "output_types": "standard",
         "artifact_icon": "report",
@@ -128,10 +128,10 @@ __artifacts_v2__ = {
                  "available, the separate ExoPlayer - Rejoined Cached Media artifact may reconstruct "
                  "playable media. No database association is made for these cache files.",
         "paths": (
-            "*/com.findpenguins.app/cache/image_manager_disk_cache/*.0",
-            "*/com.findpenguins.app/files/downloaded_videos/2/*.exo",
-            "*/com.findpenguins.app/cache/pictures/*",
-            "*/com.findpenguins.app/cache/http/*.1",
+            "*/data/data/com.findpenguins.app/cache/image_manager_disk_cache/*.0",
+            "*/data/data/com.findpenguins.app/files/downloaded_videos/2/*.exo",
+            "*/data/data/com.findpenguins.app/cache/pictures/*",
+            "*/data/data/com.findpenguins.app/cache/http/*.1",
         ),
         "output_types": "standard",
         "artifact_icon": "photo",
@@ -160,7 +160,7 @@ __artifacts_v2__ = {
         "requirements": "none",
         "category": "Find Penguins",
         "paths": (
-            "*/com.findpenguins.app/databases/fp-local-database*",
+            "*/data/data/com.findpenguins.app/databases/fp-local-database*",
         ),
         "output_types": "standard",
         "artifact_icon": "report",
