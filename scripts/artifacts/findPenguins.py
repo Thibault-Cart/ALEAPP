@@ -792,6 +792,8 @@ ORDER BY
     data_list = []
     db_records = get_sqlite_db_records(source_path, query)
     for record in db_records:
+        unread_state = "not seen" if record[7] == 1 else "seen" if record[7] == 0 else record[7]
+        message_status = "ok" if record[8] == 1 else "message not arrived" if record[8] == 3 else record[8]
         data_list.append((
             record[0],
             record[1],
@@ -800,8 +802,8 @@ ORDER BY
             record[4],
             record[5],
             record[6],
-            record[7],
-            record[8],
+            unread_state,
+            message_status,
         ))
 
     data_headers = (
@@ -812,7 +814,7 @@ ORDER BY
         "Sender Name",
         "Message",
         ("Timestamp", "datetime"),
-        ("Unread", "boolean"),
+        "Unread",
         "Status",
     )
     return data_headers, data_list, source_path
