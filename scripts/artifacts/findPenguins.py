@@ -154,6 +154,7 @@ __artifacts_v2__ = {
 
 import hashlib
 import os
+import re
 
 from scripts.artifacts.storagePathViews import canonical_path, unique_files
 from scripts.filetype import guess_extension, guess_mime
@@ -180,6 +181,37 @@ def _container_key(context, path):
         return None
     app_directory = "/".join(path_parts[:package_index + 1])
     return canonical_path(app_directory)[0]
+
+
+def _numeric_only(value):
+    if value is None:
+        return ""
+    match = re.search(r"[-+]?\d+(?:[.,]\d+)?", str(value))
+    return match.group(0) if match else str(value)
+
+
+def _weather_label(value):
+    if value is None:
+        return ""
+
+    weather = str(value)
+    weather_map = (
+        ("🌬", "Wind"),
+        ("🌧", "Rain"),
+        ("🌙", "Night"),
+        ("⛅", "Partly Cloudy"),
+        ("☁️", "Cloudy"),
+        ("☁", "Cloudy"),
+        ("☀️", "Sunny"),
+        ("☀", "Sunny"),
+    )
+    for emoji, label in weather_map:
+        if emoji in weather:
+            weather = weather.replace(emoji, label)
+
+    weather = re.sub(r"\s*[-+]?\d+(?:[.,]\d+)?\s*(?:°C|C)?\s*$", "", weather)
+    weather = re.sub(r"\s+", " ", weather).strip()
+    return weather
 
 
 @artifact_processor
@@ -447,15 +479,12 @@ def findPenguins_footprint(context):
 
     f.place_name,
     f.country_code,
-    f.country_name,
 
     f.lat,
     f.lng,
     f.altitude,
 
     f.privacy,
-    f.is_planned,
-    f.off_route,
 
     f.weather,
     f.weather_temp,
@@ -486,7 +515,10 @@ ORDER BY
         null_absent_columns(source_path, query),
     )
     for record in db_records:
-        data_list.append(tuple(record))
+        row = list(record)
+        row[13] = _numeric_only(row[13])
+        row[15] = _weather_label(row[15])
+        data_list.append(tuple(row))
 
     data_headers = (
         "Trip ID",
@@ -500,15 +532,12 @@ ORDER BY
         "Day",
         "Place Name",
         "Country Code",
-        "Country Name",
         "Latitude",
         "Longitude",
         "Altitude",
         "Privacy",
-        "Is Planned",
-        "Off Route",
         "Weather",
-        "Weather Temp",
+        "Weather Temperature",
         ("Likes Count", "number"),
         ("Comments Count", "number"),
     )
