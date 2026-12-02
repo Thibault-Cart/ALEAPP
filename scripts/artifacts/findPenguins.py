@@ -325,6 +325,9 @@ def findPenguins_accountInfo(context):
     return data_headers, data_list, "\n".join(sorted(source_paths))
 
 
+# Field interpretation:
+#   users.following_state: 1 = followback, 3 = blocked.
+#   Other values are reported as stored; their meanings are not established.
 @artifact_processor
 def findPenguins_followers(context):
     files_found = context.get_files_found()
@@ -369,6 +372,9 @@ def findPenguins_followers(context):
     return data_headers, data_list, source_path
 
 
+# Field interpretation:
+#   users.follower_state: 1 = followback.
+#   Other values are reported as stored; their meanings are not established.
 @artifact_processor
 def findPenguins_following(context):
     files_found = context.get_files_found()
@@ -786,6 +792,12 @@ def findPenguins_imageVideoDump(context):
     return data_headers, data_list, "\n".join(source_paths)
 
 
+# Field interpretation:
+#   notifications.is_new: 1 = not seen, 0 = seen.
+#   notifications.updated_on: millisecond Unix time is divided by 1000 before UTC conversion.
+#   notifications.icon: stored notification type, reported as Type; values are not translated.
+#   notifications.text: comment text is read after the final quote pair; other types keep
+#   the final <font> value. The sender name is the first <b> value in notifications.text.
 @artifact_processor
 def findPenguins_notifications(context):
     files_found = context.get_files_found()
@@ -875,6 +887,10 @@ def findPenguins_notifications(context):
     return data_headers, data_list, source_path
 
 
+# Field interpretation:
+#   direct_messages.unread: 1 = not seen, 0 = seen.
+#   direct_messages.status: 1 = ok, 3 = message not arrived.
+#   Other values are reported as stored; their meanings are not established.
 @artifact_processor
 def findPenguins_privateMessage(context):
     files_found = context.get_files_found()
