@@ -136,6 +136,21 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "photo",
     },
+    "findPenguins_notifications": {
+        "name": "Find Penguins - Notifications",
+        "description": "Reports Find Penguins notifications and linked activity.",
+        "author": "@ThibaultCart",
+        "creation_date": "2026-12-02",
+        "last_update_date": "2026-12-02",
+        "requirements": "none",
+        "category": "Find Penguins",
+        "notes": "Updated On millisecond values are converted to Unix seconds. Unread=1 is reported as not seen and 0 as seen; other stored values remain unchanged. Image fields are not reported.",
+        "paths": (
+            "*/com.findpenguins.app/databases/fp-local-database*",
+        ),
+        "output_types": "standard",
+        "artifact_icon": "notification",
+    },
     "findPenguins_privateMessage": {
         "name": "Find Penguins - Private Messages",
         "description": "Reports the list of private messages for the logged-in user.",
@@ -153,6 +168,7 @@ __artifacts_v2__ = {
 }
 
 import hashlib
+import html
 import os
 import re
 
@@ -768,6 +784,95 @@ def findPenguins_imageVideoDump(context):
         ("Media", "media"),
     )
     return data_headers, data_list, "\n".join(source_paths)
+
+
+@artifact_processor
+def findPenguins_notifications(context):
+    files_found = context.get_files_found()
+    source_path = get_file_path(files_found, "fp-local-database")
+
+    # Use the real notifications table. Link fields identify the trip, footprint,
+    # user or action associated with each news row.
+    query = """
+        SELECT
+            n.newsId,
+            n.icon,
+            n.text,
+            n.is_new,
+            n.link_trip_id,
+            n.link_trip_name,
+            n.link_footprint_id,
+            datetime(
+                CASE
+                    WHEN n.updated_on > 100000000000 THEN n.updated_on / 1000
+                    ELSE n.updated_on
+                END,
+                'unixepoch'
+            ) AS updated_on,
+            logged.user_id,
+            u.name AS logged_user_name
+        FROM notifications AS n
+        CROSS JOIN user_logged_in_table AS logged
+        LEFT JOIN users AS u
+            ON u.user_id = logged.user_id
+        ORDER BY n.updated_on DESC;
+    """
+
+    data_list = []
+    db_records = get_sqlite_db_records(
+        source_path,
+        null_absent_columns(source_path, query),
+    )
+    for record in db_records:
+        notification_text = str(record[2] or "")
+
+        sender_match = re.search(r"<b[^>]*>(.*?)</b>", notification_text, re.IGNORECASE | re.DOTALL)
+        sender_name = html.unescape(sender_match.group(1)).strip() if sender_match else ""
+
+        if record[1] == "comment":
+            # Comment text is stored at the end, commonly between French quote marks.
+            quoted_text = re.search(r"[«\"“](.*)[»\"”]\s*$", notification_text, re.DOTALL)
+            if quoted_text:
+                text = html.unescape(quoted_text.group(1)).strip()
+            else:
+                # Some comments have no quote marks; keep the text after the last colon.
+                text = notification_text.rsplit(":", 1)[-1].strip()
+                text = re.sub(r"</?[^>]+>", "", text)
+                text = html.unescape(text).strip()
+        else:
+            # For other notification types, keep the text from the last <font> element.
+            font_matches = re.findall(r"<font[^>]*>([^<]*)</font>", notification_text, re.IGNORECASE)
+            text = font_matches[-1].strip() if font_matches else notification_text
+
+        # is_new=1 means not seen; is_new=0 means seen.
+        unread_state = "not seen" if record[3] == 1 else "seen" if record[3] == 0 else record[3]
+
+        data_list.append((
+            record[0],
+            record[1],
+            sender_name,
+            text,
+            unread_state,
+            record[4],
+            record[5],
+            record[6],
+            record[7],
+           
+        ))
+
+    data_headers = (
+        "News ID",
+        "Type",
+        "Sender Name",
+        "Notification Text",
+        "Unread",
+        "Trip ID",
+        "Trip Name",
+        "Footprint ID",
+        ("Updated On", "datetime"),
+        
+    )
+    return data_headers, data_list, source_path
 
 
 @artifact_processor
