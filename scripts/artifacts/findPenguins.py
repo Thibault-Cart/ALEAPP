@@ -523,13 +523,8 @@ def findPenguins_footprintComments(context):
     u.name AS author_name,
 
     c.text AS comment_text,
-    c.date AS comment_date,
 
-    datetime(c.insert_date, 'unixepoch') AS insert_date,
-
-    c.status,
-    c.editable,
-    c.translatable
+    datetime(c.insert_date, 'unixepoch') AS insert_date
 
 FROM footprints AS f
 
@@ -568,10 +563,6 @@ ORDER BY
             record[6],
             record[7],
             record[8],
-            record[9],
-            record[10],
-            record[11],
-            record[12],
         ))
 
     data_headers = (
@@ -583,11 +574,7 @@ ORDER BY
         "Author User ID",
         "Author Name",
         "Comment Text",
-        ("Comment Date", "datetime"),
-        ("Insert Date", "datetime"),
-        "Status",
-        "Editable",
-        "Translatable"
+        ("Insert Date", "datetime")
     )
     return data_headers, data_list, source_path
 
