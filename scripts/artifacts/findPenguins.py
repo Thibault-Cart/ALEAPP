@@ -1,4 +1,4 @@
-__artifacts_v2__ = {
+'''__artifacts_v2__ = {
     "findPenguins_accountInfo": {
         "name": "Find Penguins - Account Information",
         "description": "Reports the account information of the logged-in user and the cached "
@@ -955,3 +955,5 @@ ORDER BY
         "Status",
     )
     return data_headers, data_list, source_path
+
+'''
