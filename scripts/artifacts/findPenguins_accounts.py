@@ -19,7 +19,7 @@ __artifacts_v2__ = {
             "*/data/data/com.findpenguins.app/cache/image_manager_disk_cache/*.0",
         ),
         "output_types": "standard",
-        "artifact_icon": "report",
+        "artifact_icon": "user",
     },
     "findPenguins_followers": {
         "name": "Find Penguins - Follower ",
@@ -66,7 +66,7 @@ __artifacts_v2__ = {
             "*/com.findpenguins.app/databases/fp-local-database*",
         ),
         "output_types": "standard",
-        "artifact_icon": "notification",
+        "artifact_icon": "user",
     },
     "findPenguins_privateMessage": {
         "name": "Find Penguins - Private Messages",
@@ -80,13 +80,12 @@ __artifacts_v2__ = {
             "*/data/data/com.findpenguins.app/databases/fp-local-database*",
         ),
         "output_types": "standard",
-        "artifact_icon": "report",
+        "artifact_icon": "user",
     },
 }
 
 import hashlib
 import html
-import os
 import re
 
 from scripts.artifacts.storagePathViews import canonical_path, unique_files

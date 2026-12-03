@@ -45,18 +45,13 @@ __artifacts_v2__ = {
     },
     }
 
-import hashlib
-import html
-import os
-import re
 
-from scripts.artifacts.storagePathViews import canonical_path, unique_files
+import html
+import re
 from scripts.ilapfuncs import (
     artifact_processor,
-    
     get_file_path,
     get_sqlite_db_records,
-    
     null_absent_columns,
 )
 

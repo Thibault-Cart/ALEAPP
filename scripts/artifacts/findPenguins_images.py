@@ -14,7 +14,7 @@ __artifacts_v2__ = {
             "*/data/data/com.findpenguins.app/cache/image_manager_disk_cache/*.0",
         ),
         "output_types": "standard",
-        "artifact_icon": "report",
+        "artifact_icon": "photo",
     },
     "findPenguins_imageVideoDump": {
         "name": "Find Penguins - Cached Images and Videos",
