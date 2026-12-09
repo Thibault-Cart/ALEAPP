@@ -449,7 +449,7 @@ ORDER BY
     data_list = []
     db_records = get_sqlite_db_records(source_path, query)
     for record in db_records:
-        unread_state = "not seen" if record[7] == 1 else "seen" if record[7] == 0 else record[7]
+        unread_state = "unread" if record[7] == 1 else "read" if record[7] == 0 else record[7]
         message_status = "message delivered" if record[8] == 1 else "message not delivered" if record[8] == 3 else record[8]
         data_list.append((
             record[0],
