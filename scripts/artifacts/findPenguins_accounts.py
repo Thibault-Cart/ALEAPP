@@ -132,6 +132,10 @@ def get_country_codes(value):
 
 
 
+# Field interpretation:
+#   The account row is selected by user_logged_in_table.
+#   Profile Image is matched by hashing the stored m_s URL and looking for its .0 cache file.
+#   The URL-to-cache filename mapping has not been validated against real data.
 @artifact_processor
 def findPenguins_accountInfo(context):
     files_found = [str(path) for path in unique_files(context)]
@@ -216,8 +220,9 @@ def findPenguins_accountInfo(context):
 
 
 # Field interpretation:
-#   users.following_state: 1 = followback, 3 = blocked.
-#   Other values are reported as stored; their meanings are not established.
+#   The parser maps following_state 1 to "followback" and 3 to "blocked".
+#   These meanings are not verified; other values are preserved as stored.
+#   The query also filters on follower_state=1.
 @artifact_processor
 def findPenguins_followers(context):
     files_found = context.get_files_found()
@@ -263,8 +268,9 @@ def findPenguins_followers(context):
 
 
 # Field interpretation:
-#   users.follower_state: 1 = followback.
-#   Other values are reported as stored; their meanings are not established.
+#   The parser maps follower_state 1 to "followback"; this meaning is not verified.
+#   Other values are preserved as stored.
+#   The query selects entries whose list_type is "following" and whose owner is logged in.
 @artifact_processor
 def findPenguins_following(context):
     files_found = context.get_files_found()
@@ -471,7 +477,7 @@ ORDER BY
         "Sender Name",
         "Message",
         ("Timestamp", "datetime"),
-        "Unread",
+        "Read State",
         "Status",
     )
     return data_headers, data_list, source_path

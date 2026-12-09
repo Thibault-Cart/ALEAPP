@@ -123,6 +123,10 @@ def _weather_temperature(value):
 
 
 
+# Field interpretation:
+#   countries_list flag emojis are converted to their two-letter regional-indicator codes.
+#   Distance is displayed together with its stored unit; privacy and count fields are unchanged.
+#   Trips are selected by the user_id in user_logged_in_table.
 @artifact_processor
 def findPenguins_tripsList(context):
     files_found = context.get_files_found()
@@ -191,6 +195,12 @@ ORDER BY t.sort_date DESC;
     return data_headers, data_list, source_path
 
 
+# Field interpretation:
+#   Altitude keeps the substring from its first digit; any preceding sign or text is discarded.
+#   Weather replaces known emoji and removes a trailing numeric/°C suffix.
+#   Temperature keeps the substring from the first digit or sign through the end.
+#   These weather and temperature mappings have not been verified against app data.
+#   Footprints are selected through trips owned by the logged-in user.
 @artifact_processor
 def findPenguins_footprint(context):
     files_found = context.get_files_found()
@@ -280,6 +290,9 @@ ORDER BY
     return data_headers, data_list, source_path
 
 
+# Field interpretation:
+#   Comment Type is derived from parent_id: NULL is "comment", otherwise "reply".
+#   insert_date is treated as Unix seconds. Rows are selected by footprint owner, not comment author.
 @artifact_processor
 def findPenguins_footprintComments(context):
     files_found = context.get_files_found()
@@ -360,8 +373,9 @@ ORDER BY
 
 
 # Field interpretation:
-#   notifications.is_new: 1 = not seen, 0 = seen.
-#   notifications.updated_on: millisecond Unix time is divided by 1000 before UTC conversion.
+#   is_new=1 is labelled "not seen" and is_new=0 "seen"; other values are preserved.
+#   updated_on values above 100000000000 are treated as milliseconds; smaller values as seconds.
+#   This unit threshold is a parser heuristic, not verified against app data.
 #   notifications.icon: stored notification type, reported as Type; values are not translated.
 #   notifications.text: comment text is read after the final quote pair; other types keep
 #   the final <font> value. The sender name is the first <b> value in notifications.text.
@@ -454,6 +468,10 @@ def findPenguins_notifications(context):
     return data_headers, data_list, source_path
 
 
+# Field interpretation:
+#   The encoded polyline is decoded into latitude/longitude coordinates.
+#   Transport Type and linked trip names/dates are reported as stored.
+#   Routes are selected by logged-in user id in the route-user link or linked trip.
 @artifact_processor
 def findPenguins_polyline(context):
     files_found = context.get_files_found()

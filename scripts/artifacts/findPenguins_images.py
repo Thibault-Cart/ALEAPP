@@ -90,6 +90,10 @@ def get_country_codes(value):
 
 
 
+# Field interpretation:
+#   attachments are limited to photo records on footprints owned by the logged-in user.
+#   The parser divides a.timestamp by 1000 before UTC conversion, assuming milliseconds.
+#   Cached-image lookup hashes sizes_m_s_url; this mapping is not validated against real data.
 @artifact_processor
 def findPenguins_images(context):
     files_found = [str(path) for path in unique_files(context)]
@@ -186,6 +190,9 @@ def findPenguins_images(context):
     return data_headers, data_list, "Image path can be found in the Source Path column. Media path can be found in the Media column."
 
 
+# File interpretation:
+#   MIME type and extension are inferred from file contents; size is the on-disk byte count.
+#   ExoPlayer .exo segments are reported individually and are not reassembled here.
 @artifact_processor
 def findPenguins_imageVideoDump(context):
     data_list = []
