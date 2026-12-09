@@ -153,7 +153,7 @@ def findPenguins_images(context):
                 candidates = cache_index.get((container, cache_name), [])
                 if len(candidates) == 1:
                     media_path = candidates[0]
-                    source_paths.add(media_path)
+                   # source_paths.add(media_path)
                     media_reference = check_in_media(
                         media_path,
                         name=record[10] or cache_name,
@@ -183,7 +183,7 @@ def findPenguins_images(context):
         "Image URL - Small Size",
         ("Cached Image", "media"),
     )
-    return data_headers, data_list, "\n".join(sorted(source_paths))
+    return data_headers, data_list, "Image path can be found in the Source Path column. Media path can be found in the Media column."
 
 
 @artifact_processor
@@ -213,7 +213,7 @@ def findPenguins_imageVideoDump(context):
             context.get_relative_path(file_found),
             media,
         ))
-        source_paths.append(file_found)
+        #source_paths.append(file_found)
 
     data_headers = (
         "File Name",
@@ -222,6 +222,6 @@ def findPenguins_imageVideoDump(context):
         "Source Path",
         ("Media", "media"),
     )
-    return data_headers, data_list, "\n".join(source_paths)
+    return data_headers, data_list, "Image path can be found in the Source Path column. Media path can be found in the Media column."
 
 
