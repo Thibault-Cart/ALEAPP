@@ -43,17 +43,39 @@ __artifacts_v2__ = {
         "output_types": "standard",
         "artifact_icon": "report",
     },
+    "findPenguins_polyline": {
+            "name": "Find Penguins - Polyline",
+            "description": "Decodes route polylines associated with the logged-in user and exports each route as raw coordinates in a JSON file, the connected coordinates in a PNG image, and a KML file. KML files can be viewed with Google Earth. Note: A KML viewer that fetches online map data may disclose the route coordinates to the provider.",
+            "author": "@Sofie",
+            "creation_date": "2026-12-02",
+            "last_update_date": "2026-12-03",
+            "requirements": "polyline",
+            "category": "Find Penguins",
+            "notes": "A KML viewer that fetches online map data may disclose the route coordinates to the provider.",
+            "paths": (
+                "*/data/data/com.findpenguins.app/databases/fp-local-database*",
+            ),
+            "output_types": ["html", "tsv", "lava"],
+            "artifact_icon": "report",
+        },
     }
 
 
 import html
 import re
+import polyline
+import json
+
 from scripts.ilapfuncs import (
     artifact_processor,
     get_file_path,
     get_sqlite_db_records,
-    null_absent_columns,
+    null_absent_columns,check_in_embedded_media,
 )
+
+from scripts.geo_utils import render_gps_track_png, build_track_kml
+
+
 
 
 def get_country_codes(value):
@@ -430,4 +452,88 @@ def findPenguins_notifications(context):
         
     )
     return data_headers, data_list, source_path
+
+
+@artifact_processor
+def findPenguins_polyline(context):
+    files_found = context.get_files_found()
+    source_path = get_file_path(files_found, "fp-local-database")
+
+    query = """
+        SELECT
+    mrpt.polyline,
+    mrpt.transport,
+    GROUP_CONCAT(
+        DISTINCT CASE
+            WHEN mrjw.trip_id IS NOT NULL AND mrjw.trip_id != '' THEN trips.name
+        END
+    )AS trip_name,
+    GROUP_CONCAT(
+        DISTINCT CASE
+            WHEN mrjw.trip_id IS NOT NULL AND mrjw.trip_id != '' THEN trips.start_date
+        END
+    ) AS start_date,
+    GROUP_CONCAT(
+        DISTINCT CASE
+            WHEN mrjw.trip_id IS NOT NULL AND mrjw.trip_id != '' THEN trips.end_date
+        END
+    ) AS end_date
+	
+FROM map_route_path_table AS mrpt
+JOIN map_route_join_with_trip_and_user_helper_table AS mrjw
+    ON mrpt.id == mrjw.map_route_id
+LEFT JOIN user_trips AS ut
+    ON ut.trip_id = mrjw.trip_id
+LEFT JOIN trips
+    ON trips.trip_id = mrjw.trip_id
+WHERE
+    mrjw.user_id = (SELECT user_id FROM user_logged_in_table LIMIT 1)
+    OR ut.user_id = (SELECT user_id FROM user_logged_in_table LIMIT 1)
+GROUP BY mrpt.id;
+    """
+
+    data_list = []
+    db_records = get_sqlite_db_records(source_path, query)
+    for index, record in enumerate(db_records, start=1):
+        encoded_polyline = record[0]
+        transport_type = record[1]
+        trip_name = record[2]
+        start_date = record[3]
+        end_date = record[4]
+        if not encoded_polyline:
+            continue
+        coordinates = polyline.decode(encoded_polyline)
+        coordinates_json = json.dumps([{"lat": lat, "lng": lng} for lat, lng in coordinates], ensure_ascii=False, indent=2).encode('utf-8')
+        coordinates_reference_file = ''
+        coordinates_reference_file = check_in_embedded_media(source_path, coordinates_json, f'route_{index}.json',
+                                                            force_type='application/json',
+                                                            force_extension='json') or ""
+        
+        picture_byte = render_gps_track_png(coordinates)
+        picture_reference_file = ''
+        picture_reference_file = (
+            check_in_embedded_media(
+                source_path,
+                picture_byte,
+                f"route_{index}.png",
+                force_type="image/png",
+                force_extension="png",
+            )
+            or ""
+        )
+
+        route_reference_file = ''
+        kml_byte = build_track_kml(coordinates)
+        if kml_byte:
+            route_reference_file = check_in_embedded_media(source_path, kml_byte, f'route_{index}.kml',
+                                                            force_type='application/vnd.google-earth.kml',
+                                                            force_extension='kml') or ""
+        data_list.append((
+            transport_type, trip_name, start_date, end_date, picture_reference_file, route_reference_file, coordinates_reference_file))
+
+    data_headers = (
+        "Transport Type", "Trip Name", "Start Date", "End Date", ("Route Image", "media"), ("Route KML", "media"), ("Coordinates", "media"),
+    )
+    return data_headers, data_list, source_path
+
 
