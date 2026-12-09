@@ -44,7 +44,7 @@ __artifacts_v2__ = {
         "artifact_icon": "report",
     },
     "findPenguins_polyline": {
-            "name": "Find Penguins - Polyline",
+            "name": "Find Penguins - GPS tracks",
             "description": "Decodes route polylines associated with the logged-in user and exports each route as raw coordinates in a JSON file, the connected coordinates in a PNG image, and a KML file. KML files can be viewed with Google Earth. Note: A KML viewer that fetches online map data may disclose the route coordinates to the provider.",
             "author": "@Sofie",
             "creation_date": "2026-12-02",
